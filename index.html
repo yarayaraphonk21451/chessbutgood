@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#17211c">
   <title>Quiet Square — Chess</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/yarayaraphonk21451/chessbutgood@main/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/yarayaraphonk21451/chessbutgood@main/css/board-enhancements.css">
   <script defer src="https://cdn.jsdelivr.net/gh/yarayaraphonk21451/chessbutgood@main/js/chess-engine.js"></script>
   <script defer src="https://cdn.jsdelivr.net/gh/yarayaraphonk21451/chessbutgood@main/js/bot.js"></script>
   <script defer src="https://cdn.jsdelivr.net/gh/yarayaraphonk21451/chessbutgood@main/js/ui.js"></script>
@@ -25,6 +26,10 @@
       <div class="board-column">
         <div class="board-frame">
           <div id="chessboard" class="chessboard" role="grid" aria-label="Chess board"></div>
+        </div>
+        <div class="capture-summary" aria-label="Captured pieces" aria-live="polite">
+          <div class="capture-count"><span>White captured</span><strong id="white-captures">0</strong></div>
+          <div class="capture-count"><span>Black captured</span><strong id="black-captures">0</strong></div>
         </div>
         <div class="board-caption">
           <span class="caption-dot" aria-hidden="true"></span>

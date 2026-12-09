@@ -10,6 +10,8 @@
   const sideSelect = document.getElementById("player-side");
   const newGameButton = document.getElementById("new-game");
   const undoButton = document.getElementById("undo-move");
+  const whiteCaptures = document.getElementById("white-captures");
+  const blackCaptures = document.getElementById("black-captures");
 
   let mode = "local";
   let playerColor = "w";
@@ -20,7 +22,6 @@
     mode = modeSelect.value;
     botSettings.hidden = mode !== "bot";
     playerColor = sideSelect.value;
-    ui.setOrientation(mode === "bot" ? playerColor : "w");
     updateUndoButton();
   }
 
@@ -28,9 +29,21 @@
     undoButton.disabled = game.moveCount === 0 || botBusy;
   }
 
+  function updateCaptureCounts() {
+    const remaining = { w: 0, b: 0 };
+    for (const piece of game.state.board) {
+      if (piece && piece.type !== "k") remaining[piece.color]++;
+    }
+    whiteCaptures.textContent = String(15 - remaining.b);
+    blackCaptures.textContent = String(15 - remaining.w);
+  }
+
   function updateView() {
     const status = game.getStatus();
+    // Keep the side whose turn it is at the bottom of the board.
+    ui.flipped = game.state.turn === "b";
     ui.render(status);
+    updateCaptureCounts();
     updateUndoButton();
     if (mode === "bot" && !status.over && game.state.turn !== playerColor && !botBusy) {
       scheduleBotMove();

@@ -1,0 +1,43 @@
+/* Keep all eight ranks the same size, regardless of which squares contain pieces. */
+.chessboard {
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+}
+
+.square {
+  min-height: 0;
+}
+
+.capture-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.capture-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  color: #48564c;
+  background: #fff;
+  border: 1px solid #e8ebe5;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.capture-count strong {
+  min-width: 24px;
+  color: #245c41;
+  font-size: 15px;
+  text-align: right;
+}
+
+@media (max-width: 360px) {
+  .capture-count {
+    padding: 9px;
+    font-size: 11px;
+  }
+}
