@@ -3,9 +3,7 @@
   grid-template-rows: repeat(8, minmax(0, 1fr));
 }
 
-.square {
-  min-height: 0;
-}
+.square { min-height: 0; }
 
 .capture-summary {
   display: grid;
@@ -36,8 +34,5 @@
 }
 
 @media (max-width: 360px) {
-  .capture-count {
-    padding: 9px;
-    font-size: 11px;
-  }
+  .capture-count { padding: 9px; font-size: 11px; }
 }

@@ -24,15 +24,7 @@
       board[48 + file] = { color: "b", type: "p" };
       board[56 + file] = { color: "b", type: back[file] };
     }
-    return {
-      board,
-      turn: "w",
-      castling: { wK: true, wQ: true, bK: true, bQ: true },
-      ep: -1,
-      halfmove: 0,
-      fullmove: 1,
-      lastMove: null
-    };
+    return { board, turn: "w", castling: { wK: true, wQ: true, bK: true, bQ: true }, ep: -1, halfmove: 0, fullmove: 1, lastMove: null };
   }
 
   function copyState(state) {
@@ -55,7 +47,6 @@
     const board = state.board;
     const targetFile = target % 8;
     const targetRank = Math.floor(target / 8);
-
     const pawnSourceRank = targetRank + (byColor === "w" ? -1 : 1);
     for (const df of [-1, 1]) {
       const file = targetFile + df;
@@ -77,10 +68,9 @@
       while (file >= 0 && file < 8 && rank >= 0 && rank < 8) {
         const piece = board[rank * 8 + file];
         if (piece) {
-          if (piece.color === byColor) {
-            if (piece.type === "q" || (distance === 1 && piece.type === "k")) return true;
-            if (distance === 1 && ((df === 0 || dr === 0) ? piece.type === "r" : piece.type === "b")) return true;
-          }
+          if (piece.color === byColor &&
+              (piece.type === "q" || (distance === 1 && piece.type === "k") ||
+               ((df === 0 || dr === 0) ? piece.type === "r" : piece.type === "b"))) return true;
           break;
         }
         file += df;
@@ -134,7 +124,9 @@
               if (nextRank === 0 || nextRank === 7) {
                 for (const promotion of TYPES) moves.push({ from: square, to, promotion });
               } else add(to);
-            } else if (to === state.ep) {
+            } else if (to === state.ep && board[to + (piece.color === "w" ? -8 : 8)] &&
+                       board[to + (piece.color === "w" ? -8 : 8)].color !== piece.color &&
+                       board[to + (piece.color === "w" ? -8 : 8)].type === "p") {
               moves.push({ from: square, to, enPassant: true });
             }
           }
@@ -193,6 +185,7 @@
   function applyMove(state, move) {
     const board = state.board;
     const piece = board[move.from];
+    if (!piece) return state;
     const captured = move.enPassant ? board[move.to + (piece.color === "w" ? -8 : 8)] : board[move.to];
 
     if (piece.type === "k") {
@@ -248,6 +241,26 @@
     return pieces + "|" + state.turn + "|" + (rights || "-") + "|" + (state.ep < 0 ? "-" : state.ep);
   }
 
+  function toFEN(state) {
+    const ranks = [];
+    for (let rank = 7; rank >= 0; rank--) {
+      let row = "", empty = 0;
+      for (let file = 0; file < 8; file++) {
+        const piece = state.board[rank * 8 + file];
+        if (!piece) empty++;
+        else {
+          if (empty) row += empty;
+          empty = 0;
+          row += piece.color === "w" ? piece.type.toUpperCase() : piece.type;
+        }
+      }
+      if (empty) row += empty;
+      ranks.push(row);
+    }
+    const castling = [state.castling.wK && "K", state.castling.wQ && "Q", state.castling.bK && "k", state.castling.bQ && "q"].filter(Boolean).join("") || "-";
+    return ranks.join("/") + " " + state.turn + " " + castling + " " + (state.ep < 0 ? "-" : squareName(state.ep)) + " " + state.halfmove + " " + state.fullmove;
+  }
+
   function insufficientMaterial(state) {
     const pieces = state.board.filter(Boolean).filter(piece => piece.type !== "k");
     if (pieces.some(piece => piece.type === "p" || piece.type === "r" || piece.type === "q")) return false;
@@ -275,9 +288,7 @@
   }
 
   class Game {
-    constructor() {
-      this.reset();
-    }
+    constructor() { this.reset(); }
 
     reset() {
       this.state = initialState();
@@ -285,17 +296,16 @@
       this.repetitions = new Map([[positionKey(this.state), 1]]);
     }
 
-    legalMoves(from) {
-      return legalMoves(this.state, from);
-    }
+    legalMoves(from) { return legalMoves(this.state, from); }
 
     play(from, to, promotion) {
+      if (this.getStatus().over) return false;
       const candidates = legalMoves(this.state, from).filter(move => move.to === to);
       if (!candidates.length) return false;
-      const selectedPromotion = promotion || (candidates.some(move => move.promotion) ? "q" : undefined);
-      const move = candidates.find(candidate => candidate.promotion === selectedPromotion) ||
-        candidates.find(candidate => !candidate.promotion);
-      if (!move) return false;
+      const requiresPromotion = candidates.some(move => move.promotion);
+      const selectedPromotion = promotion || (requiresPromotion ? "q" : undefined);
+      const move = candidates.find(candidate => candidate.promotion === selectedPromotion) || candidates.find(candidate => !candidate.promotion);
+      if (!move || (requiresPromotion && !["q", "r", "b", "n"].includes(selectedPromotion))) return false;
       this.history.push({ state: copyState(this.state), repetitions: new Map(this.repetitions) });
       applyMove(this.state, { ...move, promotion: selectedPromotion || move.promotion });
       const key = positionKey(this.state);
@@ -314,32 +324,10 @@
       return undone;
     }
 
-    getStatus() {
-      return status(this.state, this.repetitions.get(positionKey(this.state)) || 1);
-    }
-
-    cloneState() {
-      return copyState(this.state);
-    }
-
-    get moveCount() {
-      return this.history.length;
-    }
+    getStatus() { return status(this.state, this.repetitions.get(positionKey(this.state)) || 1); }
+    cloneState() { return copyState(this.state); }
+    get moveCount() { return this.history.length; }
   }
 
-  root.ChessEngine = {
-    Game,
-    initialState,
-    copyState,
-    legalMoves,
-    applyMove,
-    inCheck,
-    attacked,
-    kingSquare,
-    status,
-    positionKey,
-    squareName,
-    parseSquare,
-    opposite
-  };
+  root.ChessEngine = { Game, initialState, copyState, legalMoves, applyMove, inCheck, attacked, kingSquare, status, positionKey, toFEN, squareName, parseSquare, opposite };
 })(window);
