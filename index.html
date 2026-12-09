@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17211c">
+  <title>Quiet Square — Chess</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/yarayaraphonk21451/chessbutgood@main/css/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/gh/YOUR_USERNAME/YOUR_REPO@main/js/chess-engine.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/gh/YOUR_USERNAME/YOUR_REPO@main/js/bot.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/gh/YOUR_USERNAME/YOUR_REPO@main/js/ui.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/gh/YOUR_USERNAME/YOUR_REPO@main/js/main.js"></script>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Quiet Square home">
+        <span class="brand-mark" aria-hidden="true">♞</span>
+        <span>quiet<span class="brand-light">square</span></span>
+      </a>
+      <span class="topbar-note">A little room to think</span>
+    </header>
+
+    <section class="layout" aria-label="Chess game">
+      <div class="board-column">
+        <div class="board-frame">
+          <div id="chessboard" class="chessboard" role="grid" aria-label="Chess board"></div>
+        </div>
+        <div class="board-caption">
+          <span class="caption-dot" aria-hidden="true"></span>
+          <span id="board-caption">Make a move when you’re ready.</span>
+        </div>
+      </div>
+
+      <aside class="panel" aria-label="Game controls">
+        <div class="panel-heading">
+          <p class="eyebrow">YOUR GAME</p>
+          <h1>Chess, at your pace.</h1>
+          <p class="intro">A quiet place for a good game.</p>
+        </div>
+
+        <div class="control-group">
+          <label class="field-label" for="game-mode">Play mode</label>
+          <select id="game-mode">
+            <option value="local">You vs You</option>
+            <option value="bot">You vs Bot</option>
+          </select>
+        </div>
+
+        <div id="bot-settings" class="bot-settings" hidden>
+          <div class="control-group">
+            <div class="range-heading">
+              <label class="field-label" for="elo-slider">Bot strength</label>
+              <output id="elo-output" for="elo-slider">Bot Elo: 1200</output>
+            </div>
+            <input id="elo-slider" type="range" min="100" max="2000" step="100" value="1200">
+            <div class="range-ends" aria-hidden="true"><span>100</span><span>2000</span></div>
+          </div>
+          <div class="control-group">
+            <label class="field-label" for="player-side">Play as</label>
+            <select id="player-side">
+              <option value="w">White</option>
+              <option value="b">Black</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="status-banner" class="status-banner" role="status" aria-live="polite">
+          <span class="status-indicator" aria-hidden="true"></span>
+          <span id="status-text">White to move</span>
+        </div>
+
+        <div class="button-row">
+          <button id="new-game" class="button button-primary" type="button">New game</button>
+          <button id="undo-move" class="button button-secondary" type="button">Undo move</button>
+        </div>
+
+        <div class="legend">
+          <div><span class="legend-swatch last-move-swatch"></span>Previous move</div>
+          <div><span class="legend-swatch legal-swatch"></span>Legal destination</div>
+        </div>
+
+        <p class="panel-footnote">Moves are made by clicking a piece, then a highlighted square.</p>
+      </aside>
+    </section>
+
+    <footer class="footer">Take your time. The board will be here.</footer>
+  </main>
+
+  <div id="promotion-dialog" class="promotion-overlay" hidden>
+    <section class="promotion-dialog" role="dialog" aria-modal="true" aria-labelledby="promotion-title">
+      <p class="eyebrow">PAWN PROMOTION</p>
+      <h2 id="promotion-title">Choose a piece</h2>
+      <div id="promotion-choices" class="promotion-choices"></div>
+    </section>
+  </div>
+</body>
+</html>
