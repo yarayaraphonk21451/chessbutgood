@@ -300,7 +300,9 @@
 
     play(from, to, promotion) {
       if (this.getStatus().over) return false;
-      const candidates = legalMoves(this.state, from).filter(move => move.to === to);
+      // Validate against the complete legal-move list so a stale UI selection or
+      // malformed caller cannot move a piece that leaves its own king in check.
+      const candidates = legalMoves(this.state).filter(move => move.from === from && move.to === to);
       if (!candidates.length) return false;
       const requiresPromotion = candidates.some(move => move.promotion);
       const selectedPromotion = promotion || (requiresPromotion ? "q" : undefined);

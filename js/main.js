@@ -100,6 +100,17 @@
     updateView();
   }
 
+  function fallbackBotMove(state) {
+    const legal = ChessEngine.legalMoves(state);
+    if (!legal.length) return null;
+    try {
+      // Keep the built-in fallback responsive even when the strongest setting is selected.
+      return ChessBot.chooseMove(state, Math.min(Number(eloSlider.value), 1000)) || legal[0];
+    } catch (error) {
+      return legal[Math.floor(Math.random() * legal.length)];
+    }
+  }
+
   function scheduleBotMove() {
     botBusy = true;
     updateUndoButton();
@@ -114,13 +125,25 @@
       }
       const before = game.cloneState();
       try {
-        const move = await stockfish.chooseMove(before, Number(eloSlider.value));
-        if (!move || !game.play(move.from, move.to, move.promotion)) throw new Error("Stockfish returned no legal move.");
+        let move;
+        try {
+          move = await stockfish.chooseMove(before, Number(eloSlider.value));
+        } catch (error) {
+          // Stockfish may fail to load (for example, when its CDN or worker is unavailable).
+          // The local engine still provides a legal move, so the game can continue.
+          move = fallbackBotMove(before);
+        }
+        if (!move || !game.play(move.from, move.to, move.promotion)) {
+          move = fallbackBotMove(before);
+          if (!move || !game.play(move.from, move.to, move.promotion)) {
+            throw new Error("No legal bot move is available.");
+          }
+        }
         announceMove(before, move);
         ui.clearSelection();
       } catch (error) {
         botFailed = true;
-        ui.caption.textContent = "Stockfish could not start. Refresh the page and try again.";
+        ui.caption.textContent = "The bot could not find a move. Start a new game to try again.";
       } finally {
         botBusy = false;
         updateView();
